@@ -7,4 +7,4 @@
 
 源码
 
-gitee：https://gitee.com/qitaoguilin/NDKcodErrorUtlis.git
+gitee：https://gitee.com/qitacangku/NDKcodErrorUtlis
