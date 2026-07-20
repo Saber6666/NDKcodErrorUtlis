@@ -50,7 +50,6 @@ public class 输入地址找错误 {
                     sc(读取);
                 } catch (IOException e) {
                     e.printStackTrace();
-//                    throw new RuntimeException(e);
                 }
             }
         }

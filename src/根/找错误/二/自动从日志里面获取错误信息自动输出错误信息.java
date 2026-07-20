@@ -10,20 +10,21 @@ import java.util.Scanner;
 import static 根.找错误.一.输入地址找错误.sc;
 
 /*
-05-15 06:51:17.823 11738 11738 F DEBUG   :       #03 pc 002c8c45  /data/app/com.example.ffmpeghbsp-ei8CZqXCsVUFiow2RURe7g==/lib/arm/libbfsp.so (Java_com_example_ffmpeghbsp_jni_hbsp_cs+124) (BuildId: 726f09fd340a63cd28c0993b00f6d35678141a15)
+05-15 06:51:17.823 11738 11738 F DEBUG   :       #03 pc 002c8bd3  /data/app/com.example.ffmpeghbsp-ei8CZqXCsVUFiow2RURe7g==/lib/arm/libbfsp.so (Java_com_example_ffmpeghbsp_jni_hbsp_cs+124) (BuildId: 726f09fd340a63cd28c0993b00f6d35678141a15)
 05-15 06:51:17.823 11738 11738 F DEBUG   :       #12 pc 00000514  [anon:dalvik-classes18.dex extracted in memory from /data/app/com.example.ffmpeghbsp-ei8CZqXCsVUFiow2RURe7g==/base.apk!classes18.dex] (com.example.ffmpeghbsp.MainActivity.点击+4)
-规律
+
+
 通过包名找到 #、数字、空格、pc、空格、内存地址、空格、内部存储的so文件路径，
 其中“内部存储的so文件路径”只能在app内获取，最重要的是找到".so"截取"libbfsp.so"，最后搜索到的so文件里面找到对应的"libbfsp.so"用内存执行命令
 最重要匹配到”内部存储的so文件路径“
  */
 public class 自动从日志里面获取错误信息自动输出错误信息 {
     //下面两个要自己配置
-    static String sdk目录加命令 = "E:\\ruanjian\\andsdk2\\ndk\\21.1.6352462\\toolchains\\aarch64-linux-android-4.9\\prebuilt\\windows-x86_64\\bin\\aarch64-linux-android-addr2line.exe"
+    static String sdk目录加命令 = "D:\\ruanjian\\andsdk2\\ndk\\21.4.7075529\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\aarch64-linux-android-addr2line.exe"
             + " -C -f -e ";
-    static String adb位置 = "E:\\ruanjian\\andsdk2\\platform-tools\\adb.exe";
-
-    static String so文件最近目录, 当前模块so文件相对位置 = "\\build\\intermediates\\merged_native_libs";
+    static String adb位置 = "D:\\ruanjian\\andsdk2\\platform-tools\\adb.exe";
+    //"\\build\\intermediates\\merged_native_libs"
+    static String so文件最近目录, 当前模块so文件相对位置 = "\\build\\intermediates\\merged_native_libs\\debug\\mergeDebugNativeLibs\\out\\lib\\armeabi-v7a";
     static String 应用包名 = "com.example.ffmpeghbsp";//不用配置
     static Thread 读取日志信息线程;
     //so文件名 so文件路径
@@ -42,14 +43,24 @@ public class 自动从日志里面获取错误信息自动输出错误信息 {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-//        当前项目路径 = "E:\\klg\\cjhr_azx\\ffmpeghbsp";
+//        当前项目路径 = "D:\\kf\\as2025_1\\ffmpegyspcz";
         so文件最近目录 = 当前项目路径 + 当前模块so文件相对位置;
+        sc("当前项目路径:"+当前项目路径);
         so文件地址 = new HashMap<>();
         ArrayList<File> files = 搜索所有so文件(so文件最近目录);
         System.out.println(当前项目路径);
         for (int i = 0; i < files.size(); i++) {
             File file = files.get(i);
-            so文件地址.put(file.getName(), file.toString());
+            String 文件名 = file.getName();
+            String 文件路径 = so文件地址.get(文件名);
+            if (文件路径 != null) {
+                File 同名文件 = new File(文件路径);
+                if(同名文件.lastModified()<file.lastModified()){
+                    so文件地址.put(文件名, file.toString());
+                }
+            }else {
+                so文件地址.put(文件名, file.toString());
+            }
         }
         //找到自己的应用包名：
         String build_gradle = 当前项目路径 + "\\build.gradle";
@@ -98,10 +109,10 @@ public class 自动从日志里面获取错误信息自动输出错误信息 {
                     String 文件名, 内存地址;
                     while ((cd = inputStream.read(sj)) != -1) {
                         String 日志信息 = new String(sj, 0, cd, "utf-8");
-                        String[] split = 日志信息.split("\n");//不用正则性能才最好，测试阶段暂时这样
+//                        sc(日志信息);
+                        String[] split = 日志信息.split("\n");
                         for (int i = 0; i < split.length; i++) {
-                            if (split[i].contains(应用包名) &&
-                                    split[i].contains(".so")) {
+                            if (split[i].contains(应用包名) && split[i].contains(".so")) {
                                 搜文件地址 = split[i].indexOf(".so");
                                 if (搜文件地址 >= 0) {
                                     跳出:
@@ -127,6 +138,7 @@ public class 自动从日志里面获取错误信息自动输出错误信息 {
                                                                 内存地址 = stringBuilder.toString();
                                                                 //执行命令2
                                                                 String 命令 = sdk目录加命令 + so文件位置 + " " + 内存地址;
+                                                                sc("执行命令；"+命令);
                                                                 Runtime runtime2 = Runtime.getRuntime();
                                                                 Process exec2 = runtime2.exec(命令);
                                                                 InputStream inputStream2 = exec2.getInputStream();
@@ -148,6 +160,7 @@ public class 自动从日志里面获取错误信息自动输出错误信息 {
                             }
                         }
                     }
+                    sc("读取借宿：" + cd);
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }

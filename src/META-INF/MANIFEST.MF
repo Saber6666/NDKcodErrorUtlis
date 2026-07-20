@@ -1,0 +1,4 @@
+Manifest-Version: 1.0
+Main-Class: 根.找错误.二.自动从日志里面获取错误信息自
+ 动输出错误信息
+
