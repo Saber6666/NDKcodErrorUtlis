@@ -5,6 +5,4 @@
 等运行ndk报错闪退时自动输出c/c++代码出错的位置。
 如果有多个模拟器或者多个手机连接电脑运行时可能没看到报错位置，重新关闭打开模拟器也需要重新运行jar
 
-源码
 
-gitee：https://gitee.com/qitacangku/NDKcodErrorUtlis
